@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canteen Menu</title>
+    <link rel="stylesheet" th:href="@{/css/home.css}">
+</head>
+<body>
+    <header>
+        <h1>Welcome to the Canteen!</h1>
+        <div class="cart-summary">
+            <h3>Cart</h3>
+            <ul id="cart-items"></ul>
+            <p>Total: ₹<span id="cart-total">0</span></p>
+            <button id="checkout-btn">Checkout</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="menu-grid">
+            <!-- Thymeleaf loop for all items in the database -->
+            <div th:each="item : ${items}" class="card" 
+                 th:data-name="${item.name}" th:data-price="${item.price}">
+                <img th:src="@{'/images/' + ${item.imageName}}" th:alt="${item.name}">
+                
+                <div class="card-content">
+                    <div class="card-top">
+                        <div>
+                            <div class="title" th:text="${item.name}">Item Name</div>
+                            <div class="meta" th:text="${item.description}">Item Description</div>
+                        </div>
+                        <div class="price-block">
+                            <div class="price">Rs. <span th:text="${item.price}">0</span></div>
+                            <div class="available">Available</div>
+                        </div>
+                    </div>
+                    <div class="controls">
+                        <input type="number" class="qty" min="1" value="1">
+                        <button class="btn add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const cartItems = [];
+        const cartList = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+
+        function updateCart() {
+            cartList.innerHTML = '';
+            let total = 0;
+            cartItems.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = `${item.qty} × ${item.name} = Rs. ${(item.qty * item.price).toFixed(2)}`;
+                cartList.appendChild(li);
+                total += item.qty * item.price;
+            });
+            cartTotal.textContent = total.toFixed(2);
+        }
+
+        document.querySelectorAll('.add-to-cart').forEach(btn => {
+            btn.addEventListener('click', e => {
+                const card = e.target.closest('.card');
+                const name = card.dataset.name;
+                const price = parseFloat(card.dataset.price);
+                const qty = parseInt(card.querySelector('.qty').value) || 1;
+
+                const existing = cartItems.find(i => i.name === name);
+                if (existing) {
+                    existing.qty += qty;
+                } else {
+                    cartItems.push({name, price, qty});
+                }
+
+                updateCart();
+                alert(`${qty} × ${name} added to cart\nSubtotal: Rs. ${(price*qty).toFixed(2)}`);
+            });
+        });
+
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+            if(cartItems.length === 0) {
+                alert('Cart is empty!');
+                return;
+            }
+            // TODO: send cartItems to backend for order processing
+            alert('Order placed successfully!');
+            cartItems.length = 0;
+            updateCart();
+        });
+    </script>
+</body>
+</html>
